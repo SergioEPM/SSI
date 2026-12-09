@@ -1,16 +1,15 @@
 # Walk2Unlock — Project Guide (draft)
 
-> Internal notes for us. Ideas are still being polished.
 
 ## The idea
-A small wearable counts the steps of an older adult. When they reach a daily goal, the base station at home unlocks rewards (TV time, tablet games). Data also goes to the cloud so family or caregivers can follow their progress.
+A small wearable counts the steps of an older adult. When they reach a daily goal, the base station at home unlocks rewards (tablet games). Data also goes to the cloud so family or caregivers can follow their progress.
 
 ## Architecture (3 layers)
 
 ```
  WEARABLE              HOME BASE (edge)                  CLOUD
  XBee S2B     ZigBee   Arduino Uno + XBee shield  UART   LoPy4 --WiFi/MQTT--> Dashboard
- + tiny MCU  ───────►  (coordinator, goal, IR)  ──────►  (gateway, BLE)
+ + tiny MCU  ───────►  (coordinator, goal)      ──────►  (gateway, BLE)
  + accel                                                  
 ```
 
@@ -37,21 +36,31 @@ A small wearable counts the steps of an older adult. When they reach a daily goa
 - **MCU (Pro Mini / XIAO):** wakes about once a minute, reads the chip's counter and keeps the **daily total** in RAM.
 - **Backup:** the MCU saves the total to its flash/EEPROM every ~10 min, so steps survive if the battery dies.
 - **Midnight reset:** the base sends the time with each ACK, so the wearable knows when a new day starts and resets to 0.
-- Only one number per day is needed, so memory is never a problem.
 
 ### 2. Home base
 - **Arduino Uno + XBee shield** (XBee S2B coordinator, API mode)
   - Receives step counts
   - Keeps the daily total and goal (EEPROM)
-  - IR LED: sends the TV remote code to unlock the TV
 - **LoPy4** (gateway, connected to the Arduino by UART)
+  - **Uno ↔ LoPy4 wiring** (jumper wires to the Expansion Board headers):
+    ```
+    Uno D9 (TX) ──[1kΩ]──┬──► LoPy4 P21 (RX)
+                        [2kΩ]
+    Uno GND ─────────────┴──► LoPy4 GND
+    Uno D8 (RX) ◄──────────── LoPy4 P20 (TX)
+    ```
+    - XBee shield stays on D0/D1, so the Uno uses **AltSoftSerial** on D8/D9
+    - 1 kΩ/2 kΩ divider: Uno sends 5 V, LoPy4 pins are 3.3 V
+    - GND ↔ GND is required
+    - LoPy4: avoid P2/P12 (boot pins), P4/P8/P23 (SD card), P9/P10 (LED/button)
+    - Message format: one text line, e.g. `STEPS,1540,2950` (steps, battery mV), 9600 baud
   - WiFi + MQTT to the cloud
   - BLE to the tablet (unlocks games)
   - Buffers data if the internet is down (offline-first)
-- **Professional version:** merge the Arduino base and the LoPy4 into one device (the LoPy4 drives the XBee + IR directly, or a custom PCB). For the prototype we keep both: easier to develop and test separately.
+- **Professional version:** merge the Arduino base and the LoPy4 into one device (the LoPy4 drives the XBee directly, or a custom PCB). For the prototype we keep both: easier to develop and test separately.
 
 ### 3. Cloud
-- MQTT to ThingSpeak / Adafruit IO (simple) or Node-RED + Grafana (advanced)
+- **ThingSpeak** (MQTT from the LoPy4): stores the data long-term, built-in charts, MATLAB analysis for the paper
 - Dashboard for family: daily steps, goals, weekly trends
 - Inactivity alert (e.g. no steps by 12:00)
 - Change the goal remotely
@@ -65,11 +74,11 @@ A small wearable counts the steps of an older adult. When they reach a daily goa
   - Ignore short gaps (< 5 min) so a missed packet isn't counted as a walk.
 
 ## Rewards (example)
-| Tier | Steps | Reward |
-|---|---|---|
-| Bronze | 200 | 15 min TV |
-| Silver | 500 | 45 min TV + 1 game |
-| Gold | 1000 | Full evening TV + all games |
+| Tier   | Steps | Reward              |
+| ------ | ----- | ------------------- |
+| Bronze | 200   | allow 30 mins gmaes |
+| Silver | 500   | 1 game full time    |
+| Gold   | 1000  | all games full time |
 
 ## Hardware
 **Have:** LoPy4, XBee S2B (confirm we have 2), XBee shield, Arduino Uno
@@ -78,19 +87,15 @@ A small wearable counts the steps of an older adult. When they reach a daily goa
 | Item | Why | ~Cost |
 |---|---|---|
 | Arduino Pro Mini **3.3V / 8 MHz** | Wearable MCU | €3 |
-| USB-serial adapter (FTDI / CP2102, **3.3V** mode) | To program the Pro Mini (can also program the LoPy4!) | €3 |
 | Accelerometer with step counter (BMA400 or LSM6DS3 board) | Counts steps | €5–8 |
 | 2×AAA battery holder **with switch** + AAA batteries | Power | €2 |
 | Pin headers, jumper wires, small perfboard | Assembly | €2 |
 | Small case / belt clip (box or 3D print) | Wearable | €0–3 |
 
 **Need to buy (base + tests):**
-- [ ] IR LED + IR receiver (KY-005 + KY-022) + transistor (2N2222) + resistor (~100 Ω)
-- [ ] INA219 current sensor module (~€3) for the energy tests (see below)
-- [ ] Way to program the LoPy4 (Expansion Board, or the same USB-serial adapter)
-- [ ] Multimeter with a µA range (check if we or the lab have one)
+- [ ] 1 kΩ + 2 kΩ resistors + jumper wires (Uno → LoPy4 link)
 
-## Energy & autonomy (important for the paper!)
+## Energy & autonomy
 **Goal:** measure how much energy the wearable uses, how long the batteries last and how much it costs, then compare with commercial fitness devices.
 
 **What to measure:**
@@ -120,7 +125,6 @@ A small wearable counts the steps of an older adult. When they reach a daily goa
 - No daily charging habit to remember
 - No screen, no buttons, no app, no smartphone needed
 - Batteries anyone can buy, changed by family when the dashboard says so
-- No LiPo on the body → safer
 - Cheap and repairable
 - Open source (see below)
 - Be honest: Garmin Vivofit also lasts a long time; our difference is no app/phone + rewards + family dashboard
@@ -144,7 +148,7 @@ A small wearable counts the steps of an older adult. When they reach a daily goa
 2. Paper: Abstract + Intro (week 7)
 3. Get 2 XBees talking (wearable → coordinator)
 4. Accelerometer step counting on the wearable
-5. Arduino: daily count, goal, EEPROM, IR unlock
+5. Arduino: daily count, goal, EEPROM
 6. LoPy4: UART from the Arduino → WiFi/MQTT → dashboard
 7. BLE to the tablet (optional / if there is time)
 8. Tests: step accuracy, energy & autonomy, range
@@ -167,16 +171,20 @@ A small wearable counts the steps of an older adult. When they reach a daily goa
 - **Family challenges:** "Grandma vs. grandson this week" on the dashboard
 - **Weather-aware detection:** the LoPy4 checks the weather (online forecast API). If it is raining (or very hot/cold), it is not safe or fair to ask them to walk outside, so the games/rewards are **not locked** that day (or the goal is reduced to an easy indoor goal)
 
+**Extra: TV unlock (if there is time)**
+- The Uno sends the TV remote code with an IR LED to unlock the TV when the goal is reached
+- IR LED on Uno pin D3 (IRremote library)
+- Parts: IR LED + IR receiver (KY-005 + KY-022) + transistor (2N2222) + resistor (~100 Ω)
+- Rewards could then also include TV time (e.g. 15 min TV for Bronze, full evening for Gold)
+
 **Engineering**
 - **Encryption:** turn on XBee's built-in AES encryption
 - **LoRaWAN backup:** the LoPy4 sends data over LoRaWAN when WiFi is down
+- **Family app example (GitHub Pages website):** a simple website showing what the app used by the family (children/caregivers) could look like: steps, goal, walks and alerts. It reads the public ThingSpeak data with JavaScript (read-only, no keys in the page). It is only an example of the app, not a finished product.
 
 
 ## Open questions
 - Do we have 2 XBee S2Bs?
 - How do we program the LoPy4?
 - Where is it worn: belt clip, pocket or ankle?
-- Who can solder in the group? (Pro Mini headers + remove its power LED)
-- Which cloud platform?
-- Is the tablet game part needed, or is the TV unlock + cloud enough?
 - Privacy: encryption (TLS) + anonymised IDs (GDPR)
