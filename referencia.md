@@ -11,6 +11,8 @@ https://link.springer.com/article/10.1186/s13638-018-1308-x - Zigbee, lora ....
 
 https://www.inderscience.com/info/inarticle.php?artid=67243 Same thing
 
+
+
 Existe apps parecidas como (WalkLock, StepLock, Steps Unlock) no entanto precisam de telemovel e andar com ele, enquanto o nosso é um wearable mais comfortavel.
 
  
@@ -22,6 +24,9 @@ Existe apps parecidas como (WalkLock, StepLock, Steps Unlock) no entanto precisa
  
  
  https://pmc.ncbi.nlm.nih.gov/articles/PMC6082588/ -> sobre Wrist vs hip 
+ 
+ 
+ https://www.scitepress.org/Papers/2009/18186/pdf/index.html -> its more for home monitoring than 
  
  
  
