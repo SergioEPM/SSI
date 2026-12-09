@@ -1,0 +1,16 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Physical inactivity is a major risk factor for functional decline, cardiovascular disease, and loss of autonomy among older adults. While gamification and step-tracking incentives have been shown to promote sustained walking habits~\cite{ref_gamification_older_adults_1,ref_gamification_older_adults_2}, most commercial solutions rely on smartwatches or mobile applications (e.g., WalkLock, StepLock, Steps Unlock) that require daily charging, smartphone ownership, and screen interaction.
+
+For many older adults, these requirements create usability and adherence barriers. Carrying a phone during short walks, navigating small touchscreens, or remembering to recharge a wrist-worn device every day often leads to abandonment. Moreover, commercial ecosystems frequently involve proprietary cloud lock-in and ongoing privacy concerns.
+
+To address these challenges, this work introduces \textbf{Walk2Unlock}, an open-source, low-power IoT system designed specifically for older adults and their caregivers. The key contributions of this paper are:
+\begin{itemize}
+    \item A screenless, smartphone-free wearable step counter powered by two standard AAA alkaline batteries, prioritizing safety, simplicity, and multi-month autonomy.
+    \item A three-layer IoT architecture (Wearable, Home Base, and Cloud) using ZigBee (XBee S2B), UART, and Wi-Fi/MQTT (LoPy4) with offline-first buffering.
+    \item A tiered gamification mechanism that unlocks tablet-game rewards via Bluetooth Low Energy (BLE) upon reaching daily step goals, alongside a caregiver dashboard on ThingSpeak for walk detection, inactivity alerts, and battery monitoring.
+    \item An experimental evaluation of power consumption, battery autonomy, step-counting accuracy, and cost compared to commercial fitness trackers.
+\end{itemize}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related_work} reviews related work on gamification, wearable step counting, and low-power wireless sensor networks. Section~\ref{sec:architecture} details the three-layer system architecture. Section~\ref{sec:methodology} describes the hardware prototype and evaluation methodology. Section~\ref{sec:results} presents the experimental results and commercial comparison, and Section~\ref{sec:conclusion} concludes with future directions.

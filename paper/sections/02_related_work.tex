@@ -1,0 +1,14 @@
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Gamification for Older Adults}
+% TODO: Expandir com revisão da literatura sobre gamificação e saúde sénior.
+Prior studies demonstrate that goal-setting, feedback loops, and reward mechanisms improve adherence to physical activity programs among older adults~\cite{ref_gamification_older_adults_1,ref_gamification_older_adults_2}.
+
+\subsection{Wearable Step Counting and Placement}
+% TODO: Comparar posicionamento (pulso vs. anca/cinto/tornozelo) e acelerómetros com contador em hardware.
+Accelerometer placement significantly affects step-detection accuracy, particularly at slower walking cadences typical of older populations~\cite{ref_wrist_vs_hip}. Hardware step counters integrated into ultra-low-power accelerometers, such as the Bosch BMA400~\cite{ref_bma400_datasheet} or LSM6DS3, allow continuous step detection while keeping the host microcontroller in deep sleep.
+
+\subsection{Low-Power Wireless Sensor Networks in Health IoT}
+% TODO: Comparar ZigBee, BLE e LoRa em cenários domésticos e de monitorização remota.
+Wireless technologies such as ZigBee and LoRa offer complementary trade-offs between indoor mesh/star reliability, power consumption, and range~\cite{ref_zigbee_lora_iot_1,ref_zigbee_lora_iot_2}. Unlike smartphone-centric apps (e.g., WalkLock, StepLock), a dedicated ZigBee wearable decouples step collection from carrying a mobile phone.

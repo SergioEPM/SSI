@@ -1,0 +1,30 @@
+\section{System Architecture}
+\label{sec:architecture}
+
+Walk2Unlock follows a three-layer architecture comprising the \textit{Wearable}, the \textit{Home Base (Edge)}, and the \textit{Cloud}.
+
+\subsection{Wearable Layer}
+The wearable node is designed to be compact, screenless, and maintenance-free for the older adult. It consists of:
+\begin{itemize}
+    \item \textbf{Microcontroller:} Arduino Pro Mini (3.3~V / 8~MHz) operating in deep sleep between periodic wake-ups.
+    \item \textbf{Accelerometer:} BMA400 (or LSM6DS3)~\cite{ref_bma400_datasheet} with an embedded hardware step counter that tracks steps continuously without waking the MCU.
+    \item \textbf{Radio:} XBee S2B configured as a ZigBee End Device, sleeping most of the time and waking periodically (e.g., once per minute) to transmit the running daily step total and battery voltage.
+    \item \textbf{Power Supply:} Two AAA alkaline batteries (3.0~V nominal) in a holder with a physical power switch. AAA cells avoid the swelling and thermal-runaway risks of unprotected LiPo batteries in a body-worn prototype and can be replaced every few months by family members.
+\end{itemize}
+
+Because steps are accumulated locally in the accelerometer register and backed up periodically to MCU EEPROM/flash, walking outside home radio range is preserved and synchronized upon return.
+
+\subsection{Home Base (Edge) Layer}
+The home base combines an \textbf{Arduino Uno} with an XBee shield (XBee S2B Coordinator in API mode) and a \textbf{LoPy4} gateway connected via UART (9600~baud, using \texttt{AltSoftSerial} on pins D8/D9 with a 1~k$\Omega$/2~k$\Omega$ voltage divider for 5~V-to-3.3~V level shifting).
+\begin{itemize}
+    \item The Arduino Uno receives step packets, maintains the daily total and goal in EEPROM, and sends time-stamped ACKs to handle midnight resets.
+    \item The LoPy4 forwards telemetry over Wi-Fi/MQTT to the cloud, buffers messages locally when connectivity drops (offline-first), and unlocks tiered tablet-game rewards over BLE (e.g., Bronze at 200 steps, Silver at 500 steps, Gold at 1000 steps).
+\end{itemize}
+
+\subsection{Cloud Layer and Caregiver Dashboard}
+Telemetry is published to \textbf{ThingSpeak} for long-term storage and visualization. Beyond daily step counts and weekly trends, the cloud layer supports:
+\begin{itemize}
+    \item \textbf{Walk detection:} inferring out-of-home walks from sustained radio-range gaps ($> 5$~min) and computing trip duration and steps upon return.
+    \item \textbf{Safety and maintenance alerts:} inactivity alerts (e.g., no steps by midday), prolonged absence alerts, and low-battery notifications.
+    \item \textbf{Remote goal configuration:} allowing caregivers to adjust daily step targets remotely.
+\end{itemize}

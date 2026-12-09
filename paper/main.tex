@@ -1,0 +1,63 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Walk2Unlock: A Low-Power ZigBee Wearable and Gamified IoT System to Promote Physical Activity in Older Adults}
+
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Author Name}
+\IEEEauthorblockA{\textit{Faculty of Science and Technology} \\
+\textit{Universidade Fernando Pessoa}\\
+Porto, Portugal \\
+author1@ufp.edu.pt}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Author Name}
+\IEEEauthorblockA{\textit{Faculty of Science and Technology} \\
+\textit{Universidade Fernando Pessoa}\\
+Porto, Portugal \\
+author2@ufp.edu.pt}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Author Name}
+\IEEEauthorblockA{\textit{Faculty of Science and Technology} \\
+\textit{Universidade Fernando Pessoa}\\
+Porto, Portugal \\
+author3@ufp.edu.pt}
+}
+
+\maketitle
+
+\begin{abstract}
+Regular physical activity is essential for healthy aging, yet many older adults struggle to maintain daily walking routines and often face barriers when using smartphone-dependent fitness trackers. This paper presents \textit{Walk2Unlock}, an open-source, low-power Internet of Things (IoT) system that combines a screenless wearable step counter with home-based gamified rewards and cloud monitoring. The wearable integrates an ultra-low-power microcontroller, a hardware step-counting accelerometer, and an XBee S2B ZigBee radio powered by two AAA batteries, eliminating daily charging and smartphone requirements. Daily step totals are transmitted to a home base station (Arduino Uno and LoPy4 gateway) that unlocks tiered tablet-game rewards upon reaching daily goals and forwards telemetry via Wi-Fi/MQTT to ThingSpeak for family and caregiver follow-up. We detail the three-layer architecture, hardware design, energy budget, and evaluation methodology for step accuracy, wireless range, and battery autonomy.
+\end{abstract}
+
+\begin{IEEEkeywords}
+IoT, wearable sensors, ZigBee, gamification, older adults, step counter, low power, ThingSpeak
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_architecture}
+\input{sections/04_methodology}
+\input{sections/05_results}
+\input{sections/06_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

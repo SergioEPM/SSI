@@ -1,0 +1,24 @@
+\section{Prototype and Evaluation Methodology}
+\label{sec:methodology}
+
+\subsection{Hardware Prototype and Bill of Materials}
+% TODO: Detalhar montagem final (placa perfurada / caixa impressa em 3D) e custo total medido.
+The prototype separates the Arduino Uno coordinator and LoPy4 gateway for modular debugging; in a production revision, both roles can be merged onto a single board.
+
+\subsection{Energy and Autonomy Measurement}
+To estimate battery life and annual operating cost, we measure:
+\begin{enumerate}
+    \item \textbf{Sleep current ($\mu$A):} measured in series with a digital multimeter.
+    \item \textbf{Transmit burst (mA and duration):} measured via an INA219 current sensor or shunt resistor with an oscilloscope.
+    \item \textbf{Scenario duty cycles:} comparing 1-minute vs.\ 5-minute reporting intervals, as well as in-range vs.\ out-of-range retry behavior.
+    \item \textbf{Long-term discharge test:} logging battery voltage (mV) to ThingSpeak over 1--2 weeks.
+\end{enumerate}
+
+Using a conservative usable capacity of 70--80\% of nominal AAA capacity ($\approx 1000$~mAh), autonomy is calculated as:
+\begin{equation}
+    \text{Autonomy (hours)} = \frac{C_{\text{usable}}\ (\text{mAh})}{I_{\text{avg}}\ (\text{mA})}
+\end{equation}
+where $I_{\text{avg}}$ is the time-weighted average current across sleep, sensor-read, and ZigBee-transmit states.
+
+\subsection{Step Accuracy and Range Tests}
+% TODO: Descrever protocolo de testes (contagem manual vs. wearable em diferentes velocidades/locais de uso e alcance indoor em metros).
